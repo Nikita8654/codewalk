@@ -138,9 +138,11 @@ export function CodewalkApp() {
 
   return (
     <div className="app-shell">
+      <div className="lab-atmosphere" aria-hidden />
+      <div className="app-inner">
       <header className="app-header">
         <div className="brand-block">
-          <p className="brand">Codewalk</p>
+          <p className="brand">codewalk</p>
           <p className="brand-tag">Recursive algorithm laboratory</p>
         </div>
         <div className="header-controls">
@@ -217,7 +219,14 @@ export function CodewalkApp() {
                 setPlaying(false);
                 goNext();
               }}
-              onPlayToggle={() => setPlaying((p) => !p)}
+              onPlayToggle={() => {
+                if (!playing && stepIndex >= steps.length - 1) {
+                  setStepIndex(0);
+                  setPlaying(true);
+                  return;
+                }
+                setPlaying((p) => !p);
+              }}
               onReset={reset}
               onSpeed={setSpeed}
             />
@@ -227,7 +236,7 @@ export function CodewalkApp() {
           <section className="viz-bottom">
             <CodePanel
               code={sourceCode}
-              language={typeof session.code === "string" ? language : language}
+              language={language}
               highlightLine={step.line}
               readOnly={typeof session.code !== "string"}
             />
@@ -237,8 +246,14 @@ export function CodewalkApp() {
               results={step.results}
             />
           </section>
+
+          <footer className="app-footer">
+            Templates run fully offline. Paste mode uses your OpenAI-compatible key in
+            localStorage — never committed to the repo.
+          </footer>
         </>
       )}
+      </div>
     </div>
   );
 }

@@ -32,7 +32,11 @@ export function PlaybackControls({
         <button type="button" className="ctrl-btn" onClick={onNext} disabled={stepIndex >= stepCount - 1}>
           Next →
         </button>
-        <button type="button" className="ctrl-btn ctrl-primary" onClick={onPlayToggle}>
+        <button
+          type="button"
+          className={`ctrl-btn ctrl-primary ${playing ? "is-playing" : ""}`}
+          onClick={onPlayToggle}
+        >
           {playing ? "❚❚ Pause" : "▷ Play"}
         </button>
         <button type="button" className="ctrl-btn" onClick={onReset}>
@@ -49,6 +53,7 @@ export function PlaybackControls({
           value={speed}
           onChange={(e) => onSpeed(Number(e.target.value))}
         />
+        <span>{speed.toFixed(1)}×</span>
       </label>
       <div className="step-counter">
         Step {stepCount === 0 ? 0 : stepIndex + 1} of {stepCount}

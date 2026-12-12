@@ -2,7 +2,7 @@ import { StepBuilder } from "../stepBuilder";
 import type { AlgorithmTemplate, Language, TreeEdgeDef, TreeNodeDef } from "../types";
 
 const ARR = [1, 3, 5, 7, 9, 11, 13];
-const TARGET = 7;
+const TARGET = 11;
 
 function nodeId(lo: number, hi: number): string {
   return `bs_${lo}_${hi}`;
@@ -243,8 +243,8 @@ const CODE: Record<Language, string> = {
 export const binarySearchTemplate: AlgorithmTemplate = {
   id: "binary-search",
   name: "Binary Search",
-  description: "Recursive binary search for 7 in a sorted array.",
-  inputLabel: "arr = [1, 3, 5, 7, 9, 11, 13], target = 7",
+  description: "Recursive binary search for 11 in a sorted array.",
+  inputLabel: "arr = [1, 3, 5, 7, 9, 11, 13], target = 11",
   code: CODE,
   nodes,
   edges,

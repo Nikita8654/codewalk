@@ -57,6 +57,7 @@ export function CodePanel({
   return (
     <div className="code-panel">
       <div className="panel-title">Source</div>
+      <div style={{ flex: 1, minHeight: 0 }}>
       <Editor
         height="100%"
         language={LANGUAGE_MONACO[language]}
@@ -101,6 +102,7 @@ export function CodePanel({
           tabSize: 2,
         }}
       />
+      </div>
     </div>
   );
 }
