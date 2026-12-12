@@ -6,8 +6,6 @@
 
 **https://codewalk-iota.vercel.app**
 
-Inspired by [recursion.vercel.app](https://recursion.vercel.app/). Dark academic UI: gold for the current call, steel blue for visited nodes, forest green for recorded results.
-
 **No API key required** for curated templates or for pasting JavaScript. An optional LLM helper exists only if you want narration for other languages.
 
 ---
