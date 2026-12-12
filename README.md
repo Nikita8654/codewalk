@@ -10,13 +10,15 @@ Inspired by [recursion.vercel.app](https://recursion.vercel.app/). Dark academic
 
 ## Demo
 
-Twenty-second launch clip (templates → playback → languages → offline paste):
+Twenty-second launch clip (templates → playback → languages → offline paste).
 
-[![Codewalk demo](docs/demo/brag.jpg)](docs/demo/brag.mp4)
+**Try the live app (public):** [https://codewalk-iota.vercel.app](https://codewalk-iota.vercel.app)
 
-**[▶ Watch the demo video](docs/demo/brag.mp4)** · poster: [`docs/demo/brag.jpg`](docs/demo/brag.jpg)
+[![Codewalk demo](docs/demo/brag.jpg)](https://codewalk-iota.vercel.app/demo/brag.mp4)
 
-Live app: [codewalk-iota.vercel.app](https://codewalk-iota.vercel.app)
+**[▶ Watch the demo video](https://codewalk-iota.vercel.app/demo/brag.mp4)** (hosted on Vercel — plays in the browser)
+
+GitHub’s file viewer often can’t preview videos over a few MB; use the link above or open [`docs/demo/brag.mp4`](docs/demo/brag.mp4) via **Download** / raw.
 
 ---
 
