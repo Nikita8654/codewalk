@@ -191,6 +191,23 @@ Or import the GitHub repo at [vercel.com/new](https://vercel.com/new).
 
 ---
 
+## Discoverability (SEO + GitHub)
+
+**Live site SEO** (already wired in this repo): Open Graph / Twitter cards, JSON-LD `WebApplication`, `robots.txt`, `sitemap.xml`, keyword-rich meta description. Share the URL so crawlers and social previews pick up `/demo/brag.jpg`.
+
+**GitHub “Repo of the Day / Week”** is not an official GitHub badge. Discovery usually comes from:
+
+1. **Make the repo public** (private repos cannot trend or be starred by strangers).
+2. **Star velocity** — GitHub Trending ranks sudden star growth, not total stars. A good launch day beats a quiet year.
+3. **Topics + homepage** — e.g. `recursion`, `algorithms`, `visualization`, `education`, `nextjs`; homepage → https://codewalk-iota.vercel.app
+4. **Launch posts** — Show HN, Reddit (`r/learnprogramming`, `r/algorithms`), Dev.to / Hashnode walkthrough, LinkedIn/X with the demo video.
+5. **Lists & newsletters** — awesome-algorithms style lists, Console.dev, TLDR, etc. (pitch after you have a crisp demo + README).
+
+Suggested one-liner for posts:  
+*“Codewalk — step through recursive call trees in the browser. Catch missing base cases offline. https://codewalk-iota.vercel.app”*
+
+---
+
 ## License
 
 MIT
