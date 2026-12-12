@@ -2,6 +2,10 @@
 
 **Recursive algorithm laboratory** — step through call trees, watch base cases fire, and catch runaway recursion.
 
+### 🌐 Live app (public — try it now)
+
+**https://codewalk-iota.vercel.app**
+
 Inspired by [recursion.vercel.app](https://recursion.vercel.app/). Dark academic UI: gold for the current call, steel blue for visited nodes, forest green for recorded results.
 
 **No API key required** for curated templates or for pasting JavaScript. An optional LLM helper exists only if you want narration for other languages.
@@ -10,15 +14,13 @@ Inspired by [recursion.vercel.app](https://recursion.vercel.app/). Dark academic
 
 ## Demo
 
-Twenty-second launch clip (templates → playback → languages → offline paste).
-
-**Try the live app (public):** [https://codewalk-iota.vercel.app](https://codewalk-iota.vercel.app)
+Watch Subsets `[1, 2, 3]` unfold: the recursion tree grows as we take/skip each number, with voiceover explaining each beat.
 
 [![Codewalk demo](docs/demo/brag.jpg)](https://codewalk-iota.vercel.app/demo/brag.mp4)
 
-**[▶ Watch the demo video](https://codewalk-iota.vercel.app/demo/brag.mp4)** (hosted on Vercel — plays in the browser)
+**[▶ Watch the demo](https://codewalk-iota.vercel.app/demo/brag.mp4)** · also at [`/demo/brag.mp4`](https://codewalk-iota.vercel.app/demo/brag.mp4) on the live site
 
-GitHub’s file viewer often can’t preview videos over a few MB; use the link above or open [`docs/demo/brag.mp4`](docs/demo/brag.mp4) via **Download** / raw.
+Prefer reading? Clone and run locally (below), or open the live URL and hit **Play** on the Subsets template.
 
 ---
 

@@ -1,4 +1,3 @@
-Codewalk — a recursive algorithm laboratory. Step a live call tree with curated traces, or paste your own JavaScript offline (no API key) to catch missing base cases. Python · JS · Java · Go.
+Codewalk shows recursion as a living tree. Watch subsets of [1,2,3] grow take/skip branches — gold for the live call, green for recorded results.
 
-https://codewalk-iota.vercel.app
-https://github.com/Nikita8654/codewalk
+Try it: https://codewalk-iota.vercel.app
