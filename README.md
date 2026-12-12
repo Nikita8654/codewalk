@@ -8,6 +8,18 @@ Inspired by [recursion.vercel.app](https://recursion.vercel.app/). Dark academic
 
 ---
 
+## Demo
+
+Twenty-second launch clip (templates → playback → languages → offline paste):
+
+[![Codewalk demo](docs/demo/brag.jpg)](docs/demo/brag.mp4)
+
+**[▶ Watch the demo video](docs/demo/brag.mp4)** · poster: [`docs/demo/brag.jpg`](docs/demo/brag.jpg)
+
+Live app: [codewalk-iota.vercel.app](https://codewalk-iota.vercel.app)
+
+---
+
 ## What you can do
 
 | Mode | Needs internet / API key? | What it does |
