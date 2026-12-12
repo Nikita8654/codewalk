@@ -507,6 +507,57 @@ body {
   font-size: 0.75rem;
 }
 
+.paste-info {
+  margin: 0;
+  color: #a8d4bc;
+  font-size: 0.8rem;
+  max-width: 36rem;
+  line-height: 1.4;
+}
+
+.paste-hint {
+  margin: 0;
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--line, #2a3542);
+  background: rgba(74, 127, 165, 0.1);
+  color: var(--ink-muted, #8a9aab);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.paste-llm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.85rem;
+  border-radius: 10px;
+  border: 1px dashed rgba(201, 162, 39, 0.35);
+  background: rgba(201, 162, 39, 0.05);
+}
+
+.paste-llm > p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ink-muted, #8a9aab);
+  line-height: 1.45;
+}
+
+.paste-llm code {
+  font-family: var(--font-mono), monospace;
+  color: var(--gold-soft, #e8d48b);
+  font-size: 0.85em;
+}
+
+.paste-settings select {
+  background: var(--bg-elevated, #181e26);
+  border: 1px solid var(--line, #2a3542);
+  color: var(--ink, #d8e0ea);
+  border-radius: 6px;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.9rem;
+}
+
 .app-footer {
   border-top: 1px solid var(--border);
   padding-top: 0.85rem;

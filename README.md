@@ -1,53 +1,158 @@
 # Codewalk
 
-Recursive algorithm laboratory — step through call trees with curated traces or paste your own code (LLM).
+**Recursive algorithm laboratory** — step through call trees, watch base cases fire, and catch runaway recursion.
 
 Inspired by [recursion.vercel.app](https://recursion.vercel.app/). Dark academic UI: gold for the current call, steel blue for visited nodes, forest green for recorded results.
 
-## Features
+**No API key required** for curated templates or for pasting JavaScript. An optional LLM helper exists only if you want narration for other languages.
 
-- **Templates** with offline deterministic step traces:
-  - Subsets / power set `[1, 2, 3]`
-  - Fibonacci (naive) `n = 5`
-  - Binary search (recursive)
-  - Permutations of `[1, 2, 3]`
-- **Languages:** Python, JavaScript, Java, Go (same steps; source tabs swap)
-- **Playback:** Prev / Next / Play / Reset, speed slider, step counter, narrative, Monaco highlight, locals + call stack + results
-- **Tree:** `@xyflow/react` recursion graph with take/skip (or pick) edge labels
-- **Paste mode (LLM):** bring your own OpenAI-compatible API key (stored in `localStorage` only). Requests go from the browser to your base URL — works on free Vercel without server secrets
+---
 
-## Run locally
+## What you can do
+
+| Mode | Needs internet / API key? | What it does |
+|------|---------------------------|--------------|
+| **Templates** | No | Pre-built traces: subsets, fibonacci, binary search, permutations |
+| **Paste code (offline)** | No | Paste JS + entry call → live recursion tree, depth/call guards |
+| **Optional LLM assist** | Yes (your key) | Multi-language walkthroughs via OpenAI-compatible API |
+
+Offline paste is the right tool when you want to see **where a recursive tree fails**: missing base cases, wrong base cases, or exploding call counts.
+
+---
+
+## Quick start (local)
+
+### Requirements
+
+- **Node.js 20+** (recommended) and npm
+- A modern browser (Chrome, Firefox, Safari, Edge)
+
+### 1. Clone
+
+```bash
+git clone https://github.com/Nikita8654/codewalk.git
+cd codewalk
+```
+
+### 2. Install
 
 ```bash
 npm install
+```
+
+### 3. Run the dev server
+
+```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open **[http://localhost:3000](http://localhost:3000)**.
+
+### 4. Production build (optional)
 
 ```bash
-npm run build   # production build
-npm start       # serve the build
+npm run build
+npm start
 ```
 
-## Paste mode / API keys
+---
 
-1. Choose **Paste any code (LLM)…** in the template picker.
-2. Enter:
-   - **API key** — e.g. OpenAI `sk-…` (or a compatible provider)
-   - **Base URL** — default `https://api.openai.com/v1`
-   - **Model** — default `gpt-4o-mini`
-3. Paste recursive code and click **Generate visualization**.
+## How to use the app
 
-Keys never leave your browser except as `Authorization` headers to the base URL you set. Clear site data to remove them.
+### A. Explore a curated template
 
-Compatible examples: OpenAI, Azure OpenAI (adjust URL/model), OpenRouter, local gateways that expose `/chat/completions`.
+1. Open the **Template** dropdown (top right).
+2. Pick one of:
+   - **Subsets / Power Set** — take/skip tree for `[1, 2, 3]`
+   - **Fibonacci (naive)** — overlapping subproblems for `fib(5)`
+   - **Binary Search** — recursive search in a sorted array
+   - **Permutations** — backtracking tree for `[1, 2, 3]`
+3. Switch **language tabs** (Python / JavaScript / Java / Go) — the walkthrough stays the same; only the source panel changes.
+4. Use playback:
+   - **Next / Prev** — step manually  
+   - **Play / Pause** — auto-advance  
+   - **Reset** — back to step 1  
+   - **Speed** — playback rate  
+5. Watch:
+   - **Tree** — which call is current / visited / recorded  
+   - **Narrative** — what this step is doing  
+   - **Source** — highlighted line  
+   - **State** — `cur`, call stack, results  
 
-## Deploy on Vercel (free hobby)
+### B. Paste your own code (offline — recommended)
 
-No env vars required for templates or client-side LLM mode.
+Use this to debug *your* recursion without any cloud AI.
 
-### Option A — CLI
+1. Template dropdown → **Paste code (offline)…**
+2. Paste a **JavaScript** recursive function, for example:
+
+```js
+function fib(n) {
+  if (n <= 1) return n;
+  return fib(n - 1) + fib(n - 2);
+}
+```
+
+3. Set **Entry call**, e.g. `fib(5)` (or `fib(30)` to watch guards trip).
+4. Click **Build tree offline**.
+5. Step through the tree. If the base case is wrong or missing, Codewalk stops after a depth/call limit and shows a clear warning in the narrative.
+
+**Tips**
+
+- Prefer small inputs (`n ≤ 6`, short arrays) so the tree stays readable.
+- Function must be declared as `function name(...)` or `const name = (...) =>`.
+- Entry call must invoke that function (`name(...)`).
+- Python / Java / Go cannot execute in the browser — paste a JS version for offline tracing, or use optional LLM (below).
+
+**Try breaking it on purpose**
+
+```js
+function broken(n) {
+  return broken(n); // no base case
+}
+```
+
+Entry: `broken(1)` → Codewalk flags infinite / runaway recursion.
+
+### C. Optional LLM assist
+
+Only if you want AI-written steps for non-JS code:
+
+1. In Paste mode, open **Optional: LLM assist**.
+2. Enter API key (+ optional base URL / model). Stored in **browser `localStorage` only**.
+3. Click **Generate with LLM**.
+
+Compatible with OpenAI, OpenRouter, Azure OpenAI (adjust URL), and other `/v1/chat/completions` gateways.
+
+---
+
+## Project structure
+
+```
+src/
+  app/                 # Next.js layout, page, styles
+  components/          # Tree, playback, Monaco, paste UI
+  lib/
+    types.ts           # VizStep model
+    templates/         # Offline curated algorithms
+    offlineTrace.ts    # In-browser JS recursion tracer
+    llm.ts             # Optional OpenAI-compatible client
+    layoutTree.ts      # Tree layout
+```
+
+---
+
+## Stack
+
+- Next.js (App Router) + TypeScript + Tailwind CSS v4  
+- `@xyflow/react` — recursion graph  
+- `@monaco-editor/react` — source panel  
+
+---
+
+## Deploy on Vercel
+
+Templates + offline JS paste need **no env vars**.
 
 ```bash
 npm i -g vercel
@@ -56,34 +161,21 @@ vercel          # preview
 vercel --prod   # production
 ```
 
-### Option B — GitHub
+Or import the GitHub repo at [vercel.com/new](https://vercel.com/new).
 
-1. Push this repo to GitHub.
-2. Import the repo at [vercel.com/new](https://vercel.com/new).
-3. Framework: Next.js (auto-detected). Deploy.
+---
 
-### Option C — Cursor / Vercel MCP
+## Troubleshooting
 
-If the Vercel MCP is connected in Cursor, link the project and deploy from the agent. Report the real deployment URL from the tool — do not invent one.
+| Problem | Fix |
+|---------|-----|
+| `npm run dev` fails | Use Node 20+; delete `node_modules` and re-run `npm install` |
+| Paste says no function found | Use `function foo()` or `const foo = () =>` |
+| Entry never calls a function | Match names: code has `fib`, entry must be `fib(…)` |
+| Tree huge / browser slow | Lower the entry input (e.g. `fib(5)` not `fib(25)`) |
+| LLM errors | Check key, base URL, and that the provider supports chat completions |
 
-## Stack
-
-- Next.js (App Router) + TypeScript + Tailwind CSS v4
-- `@xyflow/react` — recursion tree
-- `@monaco-editor/react` — source panel
-
-## Project layout
-
-```
-src/
-  app/                 # layout, page, globals
-  components/          # UI (tree, playback, Monaco, paste mode)
-  lib/
-    types.ts           # VizStep model
-    templates/         # curated algorithms + step generators
-    llm.ts             # client-side OpenAI-compatible fetch
-    layoutTree.ts      # tidy-tree positions
-```
+---
 
 ## License
 

@@ -69,7 +69,7 @@ export function CodewalkApp() {
     sessionFromTemplate(TEMPLATES[0]),
   );
   const [pasteDraft, setPasteDraft] = useState(
-    `def solve(idx, cur=[]):\n    if idx == len(nums):\n        res.append(cur[:])\n        return\n    cur.append(nums[idx])\n    solve(idx + 1, cur)\n    cur.pop()\n    solve(idx + 1, cur)\n`,
+    `function fib(n) {\n  if (n <= 1) return n;\n  return fib(n - 1) + fib(n - 2);\n}\n`,
   );
   const [stepIndex, setStepIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -152,6 +152,7 @@ export function CodewalkApp() {
               value={mode === "paste" ? "__paste__" : templateId}
               onChange={(e) => {
                 if (e.target.value === "__paste__") {
+                  setLanguage("javascript");
                   setMode("paste");
                   setPlaying(false);
                 } else {
@@ -164,7 +165,7 @@ export function CodewalkApp() {
                   {t.name}
                 </option>
               ))}
-              <option value="__paste__">Paste any code (LLM)…</option>
+              <option value="__paste__">Paste code (offline)…</option>
             </select>
           </label>
           <div className="lang-tabs" role="tablist" aria-label="Language">
@@ -189,6 +190,7 @@ export function CodewalkApp() {
           language={language}
           code={pasteDraft}
           onCodeChange={setPasteDraft}
+          onLanguageChange={setLanguage}
           onGenerated={onGenerated}
           onClose={() => selectTemplate(templateId)}
         />
@@ -248,8 +250,8 @@ export function CodewalkApp() {
           </section>
 
           <footer className="app-footer">
-            Templates run fully offline. Paste mode uses your OpenAI-compatible key in
-            localStorage — never committed to the repo.
+            Templates and JavaScript paste tracing run fully offline. LLM assist is
+            optional and never required.
           </footer>
         </>
       )}
