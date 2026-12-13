@@ -209,11 +209,12 @@ Or import the GitHub repo at [vercel.com/new](https://vercel.com/new).
 
 **GitHub “Repo of the Day / Week”** is not an official GitHub badge. Discovery usually comes from:
 
-1. **Make the repo public** (private repos cannot trend or be starred by strangers).
-2. **Star velocity** — GitHub Trending ranks sudden star growth, not total stars. A good launch day beats a quiet year.
-3. **Topics + homepage** — e.g. `recursion`, `algorithms`, `visualization`, `education`, `nextjs`; homepage → https://codewalk-iota.vercel.app
-4. **Launch posts** — Show HN, Reddit (`r/learnprogramming`, `r/algorithms`), Dev.to / Hashnode walkthrough, LinkedIn/X with the demo video.
-5. **Lists & newsletters** — awesome-algorithms style lists, Console.dev, TLDR, etc. (pitch after you have a crisp demo + README).
+1. **Public repo** — https://github.com/Nikita8654/codewalk is public.
+2. **Topics + homepage** — set (`recursion`, `algorithms`, `visualization`, `education`, `nextjs`, …); homepage → https://codewalk-iota.vercel.app
+3. **Star velocity** — GitHub Trending ranks sudden star growth, not total stars. A good launch day beats a quiet year.
+4. **Launch posts** — Show HN, Reddit (`r/learnprogramming`, `r/algorithms`), Dev.to / Hashnode, LinkedIn/X with the demo video.
+5. **Google Search Console** — add URL-prefix property `https://codewalk-iota.vercel.app/`, verify ownership, then submit sitemap `https://codewalk-iota.vercel.app/sitemap.xml` (Sitemaps → Add).
+6. **Lists & newsletters** — awesome-algorithms style lists, Console.dev, TLDR, etc.
 
 Suggested one-liner for posts:  
 *“Codewalk — step through recursive call trees in the browser. Catch missing base cases offline. https://codewalk-iota.vercel.app”*
