@@ -250,8 +250,8 @@ export function CodewalkApp() {
           </section>
 
           <footer className="app-footer">
-            Templates and JavaScript paste tracing run fully offline. LLM assist is
-            optional and never required.
+            Templates and paste tracing (Python / Java / JS / Go) run fully offline.
+            LLM assist is optional and never required.
           </footer>
         </>
       )}
