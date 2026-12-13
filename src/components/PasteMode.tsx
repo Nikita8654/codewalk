@@ -9,7 +9,7 @@ import {
   type LlmSettings,
   type PasteVizResult,
 } from "@/lib/llm";
-import { suggestEntry, traceJavaScript } from "@/lib/offlineTrace";
+import { suggestEntry, traceOffline } from "@/lib/offlineTrace";
 import type { Language } from "@/lib/types";
 import { LANGUAGE_LABELS } from "@/lib/types";
 
@@ -20,6 +20,13 @@ type Props = {
   onLanguageChange: (language: Language) => void;
   onGenerated: (result: PasteVizResult, code: string) => void;
   onClose: () => void;
+};
+
+const PLACEHOLDERS: Record<Language, string> = {
+  javascript: `function solve(s, p, i, j) {\n  if (i < 0 && j < 0) return true;\n  if (j < 0) return false;\n  // ...\n}`,
+  java: `private boolean solve(String s, String p, int i, int j) {\n  if (i < 0 && j < 0) return true;\n  if (j < 0) return false;\n  // ...\n}`,
+  python: `def solve(s, p, i, j):\n    if i < 0 and j < 0:\n        return True\n    if j < 0:\n        return False\n    # ...`,
+  go: `func solve(s string, p string, i int, j int) bool {\n  if i < 0 && j < 0 { return true }\n  if j < 0 { return false }\n  // ...\n}`,
 };
 
 export function PasteMode({
@@ -51,12 +58,10 @@ export function PasteMode({
     setError(null);
     setInfo(null);
     try {
-      if (language !== "javascript") {
-        onLanguageChange("javascript");
-      }
-      const result = traceJavaScript({
+      const result = traceOffline({
         code,
         entry: entry.trim() || suggested,
+        language,
       });
       if (result.diagnosis) {
         setInfo(result.diagnosis);
@@ -64,7 +69,7 @@ export function PasteMode({
         setInfo(result.warnings.join(" "));
       } else {
         setInfo(
-          `Traced ${result.callCount} calls (max depth ${result.maxDepthReached}). No API key used.`,
+          `Traced ${result.callCount} calls (max depth ${result.maxDepthReached}). Offline — no API key.`,
         );
       }
       onGenerated(result, code);
@@ -96,9 +101,11 @@ export function PasteMode({
         <div>
           <h2>Paste recursive code</h2>
           <p>
-            <strong>No API key required.</strong> Codewalk runs your JavaScript in the
-            browser, builds the recursion tree, and flags runaway depth / missing base
-            cases. LLM is optional (other languages or richer narration only).
+            <strong>No API key required.</strong> Paste Python, Java, JavaScript, or Go —
+            Codewalk converts it and builds the recursion tree in your browser, flagging
+            runaway depth / missing base cases. Set <em>Entry call</em> to your function
+            (e.g. <code>solve(&quot;aa&quot;, &quot;a*&quot;, 1, 1)</code>), not{" "}
+            <code>main()</code> unless you defined <code>main</code>.
           </p>
         </div>
         <button type="button" className="ctrl-btn" onClick={onClose}>
@@ -108,15 +115,14 @@ export function PasteMode({
 
       <div className="paste-settings">
         <label>
-          Language for editor
+          Language
           <select
             value={language}
             onChange={(e) => onLanguageChange(e.target.value as Language)}
           >
             {(Object.keys(LANGUAGE_LABELS) as Language[]).map((lang) => (
               <option key={lang} value={lang}>
-                {LANGUAGE_LABELS[lang]}
-                {lang !== "javascript" ? " (LLM optional)" : " (offline OK)"}
+                {LANGUAGE_LABELS[lang]} (offline)
               </option>
             ))}
           </select>
@@ -133,13 +139,10 @@ export function PasteMode({
         </label>
       </div>
 
-      {language !== "javascript" && (
-        <p className="paste-hint">
-          Offline tracing executes <strong>JavaScript</strong> only. Switch the language
-          tab to JavaScript (or paste a JS version) for local tree building. Use optional
-          LLM below for Python / Java / Go narration.
-        </p>
-      )}
+      <p className="paste-hint">
+        Pick the language that matches your paste. Offline mode transpiles to JS and
+        executes locally — keep inputs small so the tree stays readable.
+      </p>
 
       <textarea
         className="paste-code"
@@ -151,7 +154,7 @@ export function PasteMode({
           }
         }}
         spellCheck={false}
-        placeholder={`function fib(n) {\n  if (n <= 1) return n;\n  return fib(n - 1) + fib(n - 2);\n}`}
+        placeholder={PLACEHOLDERS[language]}
       />
 
       <div className="paste-actions">
@@ -177,8 +180,8 @@ export function PasteMode({
       {showLlm && (
         <div className="paste-llm">
           <p>
-            Optional. Sends code to your OpenAI-compatible endpoint for multi-language
-            walkthroughs. Key stays in <code>localStorage</code> only.
+            Optional richer narration via an OpenAI-compatible API. Key stays in{" "}
+            <code>localStorage</code> only. Offline mode above does not need this.
           </p>
           <div className="paste-settings">
             <label>

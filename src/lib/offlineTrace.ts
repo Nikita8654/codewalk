@@ -1,10 +1,12 @@
-import type { NodeStatus, TreeEdgeDef, TreeNodeDef, VizStep } from "./types";
+import type { Language, NodeStatus, TreeEdgeDef, TreeNodeDef, VizStep } from "./types";
 import type { PasteVizResult } from "./llm";
+import { detectLanguageHint, transpileToJs } from "./transpileToJs";
 
 export type OfflineTraceOptions = {
   code: string;
   /** e.g. `fib(5)` or `permute([1,2,3])` */
   entry: string;
+  language?: Language;
   maxDepth?: number;
   maxCalls?: number;
 };
@@ -75,13 +77,33 @@ export function looksLikeTypedMethodCode(code: string): boolean {
   );
 }
 
+function detectAnyFunctionNames(code: string): string[] {
+  const js = detectFunctionNames(code);
+  if (js.length) return js;
+  const names = new Set<string>();
+  // Java methods
+  for (const m of code.matchAll(
+    /\b(?:public|private|protected|static|final|\s)*\s*(?:[\w.<>[\]]+)\s+([A-Za-z_][\w]*)\s*\(/g,
+  )) {
+    if (!/^(if|for|while|switch|catch|return)$/.test(m[1])) names.add(m[1]);
+  }
+  // Python
+  for (const m of code.matchAll(/\bdef\s+([A-Za-z_][\w]*)\s*\(/g)) names.add(m[1]);
+  // Go
+  for (const m of code.matchAll(/\bfunc\s+([A-Za-z_][\w]*)\s*\(/g)) names.add(m[1]);
+  return [...names];
+}
+
 export function suggestEntry(code: string): string {
-  const names = detectFunctionNames(code);
+  const names = detectAnyFunctionNames(code);
   if (names.includes("fib")) return "fib(5)";
   if (names.includes("factorial")) return "factorial(5)";
   if (names.includes("solve")) {
-    // Common LeetCode-style string DP / match helpers
-    if (/solve\s*\(\s*[^)]*s[^)]*p[^)]*i[^)]*j/.test(code) || /charAt/.test(code)) {
+    // Common LeetCode-style string match helpers (s, p, i, j)
+    if (
+      /solve\s*\([^)]*\b(String|s)\b[^)]*\b(String|p)\b/i.test(code) ||
+      /charAt|\.length\(\)|p\[/.test(code)
+    ) {
       return 'solve("aa", "a*", 1, 1)';
     }
     return "solve(0)";
@@ -95,6 +117,25 @@ export function suggestEntry(code: string): string {
 }
 
 /**
+ * Offline trace for Python / Java / JavaScript / Go.
+ * Non-JS sources are transpiled to JS, then executed with the same recursion tracer.
+ */
+export function traceOffline(options: OfflineTraceOptions): OfflineTraceResult {
+  const language = detectLanguageHint(options.code, options.language ?? "javascript");
+  const { js, notes } = transpileToJs(options.code, language);
+  const result = traceJavaScript({
+    ...options,
+    code: js,
+    entry: options.entry,
+  });
+  return {
+    ...result,
+    title: `Offline · ${language}`,
+    warnings: [...notes, ...result.warnings],
+  };
+}
+
+/**
  * Run pasted JavaScript in-browser with call wrapping.
  * Builds a recursion tree + VizSteps. Detects runaway depth / call count
  * (typical missing or wrong base case).
@@ -104,18 +145,18 @@ export function traceJavaScript(options: OfflineTraceOptions): OfflineTraceResul
   const maxCalls = options.maxCalls ?? 250;
   const code = options.code.trim();
   const entry = options.entry.trim();
-  if (!code) throw new Error("Paste a recursive JavaScript function first.");
-  if (!entry) throw new Error("Provide an entry call, e.g. fib(5).");
+  if (!code) throw new Error("Paste a recursive function first.");
+  if (!entry) throw new Error("Provide an entry call, e.g. fib(5) or solve(\"aa\", \"a*\", 1, 1).");
 
   const fnNames = detectFunctionNames(code);
   if (fnNames.length === 0) {
     if (looksLikeTypedMethodCode(code)) {
       throw new Error(
-        "This looks like Java (or another typed language). Offline tracing only runs JavaScript in the browser — rewrite as `function solve(...) { ... }` (drop types like String/int/boolean and modifiers like private), set Entry to something like solve(\"aa\", \"a*\", 1, 1), then Build tree offline. Or open Optional: LLM assist for Java as-is.",
+        "Could not run this as JavaScript. Pick the correct language tab (Java / Python / Go) and click Build tree offline — Codewalk will convert it automatically.",
       );
     }
     throw new Error(
-      "No JavaScript function found. Use `function name(...) { ... }` or `const name = (...) => { ... }`. Entry must call that name (not main() unless you defined main).",
+      "No function found after conversion. Use a named function/method (solve, fib, …) and set Entry to call it — e.g. solve(\"aa\", \"a*\", 1, 1), not main() unless you defined main.",
     );
   }
 

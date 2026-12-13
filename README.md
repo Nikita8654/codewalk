@@ -27,10 +27,10 @@ Prefer reading? Clone and run locally (below), or open the live URL and hit **Pl
 | Mode | Needs internet / API key? | What it does |
 |------|---------------------------|--------------|
 | **Templates** | No | Pre-built traces: subsets, fibonacci, binary search, permutations |
-| **Paste code (offline)** | No | Paste JS + entry call → live recursion tree, depth/call guards |
-| **Optional LLM assist** | Yes (your key) | Multi-language walkthroughs via OpenAI-compatible API |
+| **Paste code (offline)** | No | Paste **Python / Java / JS / Go** + entry call → recursion tree, depth/call guards |
+| **Optional LLM assist** | Yes (your key) | Richer AI narratives (optional — not required for paste) |
 
-Offline paste is the right tool when you want to see **where a recursive tree fails**: missing base cases, wrong base cases, or exploding call counts.
+Offline paste transpiles your language to JS in the browser and runs it locally — great for spotting **missing / wrong base cases** and exploding call trees.
 
 ---
 
@@ -95,33 +95,34 @@ npm start
 
 ### B. Paste your own code (offline — recommended)
 
-Use this to debug *your* recursion without any cloud AI.
+Works for **Python, Java, JavaScript, and Go** — no API key. Codewalk converts your paste and runs it in the browser.
 
 1. Template dropdown → **Paste code (offline)…**
-2. Paste a **JavaScript** recursive function, for example:
+2. Set **Language** to match your code.
+3. Paste a recursive function, for example Java:
 
-```js
-function fib(n) {
-  if (n <= 1) return n;
-  return fib(n - 1) + fib(n - 2);
+```java
+private boolean solve(String s, String p, int i, int j) {
+  if (i < 0 && j < 0) return true;
+  if (j < 0) return false;
+  // ...
 }
 ```
 
-3. Set **Entry call**, e.g. `fib(5)` (or `fib(30)` to watch guards trip).
-4. Click **Build tree offline**.
-5. Step through the tree. If the base case is wrong or missing, Codewalk stops after a depth/call limit and shows a clear warning in the narrative.
+4. Set **Entry call** to that function, e.g. `solve("aa", "a*", 1, 1)`  
+   (not `main()` unless you defined `main`).
+5. Click **Build tree offline** and step through the tree.
 
 **Tips**
 
-- Prefer small inputs (`n ≤ 6`, short arrays) so the tree stays readable.
-- Function must be declared as `function name(...)` or `const name = (...) =>`.
-- Entry call must invoke that function (`name(...)`).
-- Python / Java / Go cannot execute in the browser — paste a JS version for offline tracing, or use optional LLM (below).
+- Prefer small inputs so the tree stays readable.
+- Offline mode strips types / converts syntax to JS. Stick to normal recursive helpers.
+- Exotic features (Go `for range`, Python decorators, Java streams) may need a small rewrite.
 
 **Try breaking it on purpose**
 
-```js
-function broken(n) {
+```java
+private int broken(int n) {
   return broken(n); // no base case
 }
 ```
@@ -130,7 +131,7 @@ Entry: `broken(1)` → Codewalk flags infinite / runaway recursion.
 
 ### C. Optional LLM assist
 
-Only if you want AI-written steps for non-JS code:
+Only if you want richer AI-written narratives:
 
 1. In Paste mode, open **Optional: LLM assist**.
 2. Enter API key (+ optional base URL / model). Stored in **browser `localStorage` only**.
