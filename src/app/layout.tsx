@@ -85,6 +85,9 @@ export const metadata: Metadata = {
     },
   },
   category: "education",
+  verification: {
+    google: "3nRn1QqAxNkoB4mhGqWH0n-TF6Lg0ZQib_C1zM5NEQA",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
