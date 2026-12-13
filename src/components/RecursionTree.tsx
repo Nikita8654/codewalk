@@ -8,6 +8,8 @@ import {
   MarkerType,
   useEdgesState,
   useNodesState,
+  useReactFlow,
+  ReactFlowProvider,
   type Edge,
   type Node,
 } from "@xyflow/react";
@@ -22,10 +24,18 @@ type Props = {
   nodes: TreeNodeDef[];
   edges: TreeEdgeDef[];
   nodeStatus: Record<string, NodeStatus>;
+  nodeReturns?: Record<string, string>;
   activeNodeId: string;
 };
 
-export function RecursionTree({ nodes, edges, nodeStatus, activeNodeId }: Props) {
+function RecursionTreeInner({
+  nodes,
+  edges,
+  nodeStatus,
+  nodeReturns,
+  activeNodeId,
+}: Props) {
+  const { fitView } = useReactFlow();
   const positioned = useMemo(() => layoutTree(nodes, edges), [nodes, edges]);
 
   const initialNodes: Node[] = useMemo(
@@ -34,14 +44,17 @@ export function RecursionTree({ nodes, edges, nodeStatus, activeNodeId }: Props)
         id: n.id,
         type: "treeNode",
         position: { x: n.x, y: n.y },
+        style: { width: n.width },
         data: {
           label: n.label,
           status: nodeStatus[n.id] ?? "not_reached",
+          returnValue: nodeReturns?.[n.id],
+          width: n.width,
         } satisfies TreeNodeData,
         draggable: false,
         selectable: false,
       })),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- status applied via effect
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [positioned],
   );
 
@@ -82,15 +95,25 @@ export function RecursionTree({ nodes, edges, nodeStatus, activeNodeId }: Props)
         id: n.id,
         type: "treeNode",
         position: { x: n.x, y: n.y },
+        style: { width: n.width },
         data: {
           label: n.label,
           status: nodeStatus[n.id] ?? "not_reached",
+          returnValue: nodeReturns?.[n.id],
+          width: n.width,
         } satisfies TreeNodeData,
         draggable: false,
         selectable: false,
       })),
     );
-  }, [positioned, nodeStatus, setNodes]);
+  }, [positioned, nodeStatus, nodeReturns, setNodes]);
+
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      fitView({ padding: 0.18, duration: 200 });
+    }, 40);
+    return () => window.clearTimeout(t);
+  }, [positioned, fitView]);
 
   useEffect(() => {
     setEdges(
@@ -101,11 +124,16 @@ export function RecursionTree({ nodes, edges, nodeStatus, activeNodeId }: Props)
             (nodeStatus[e.source] === "current" ||
               nodeStatus[e.source] === "visited" ||
               nodeStatus[e.source] === "recorded"));
+        const ret = nodeReturns?.[e.target];
+        const label =
+          ret != null && ret !== ""
+            ? `${e.label || "call"}  ↩ ${ret}`
+            : e.label;
         return {
           id: e.id,
           source: e.source,
           target: e.target,
-          label: e.label,
+          label,
           type: "smoothstep" as const,
           animated: e.target === activeNodeId,
           style: {
@@ -114,11 +142,11 @@ export function RecursionTree({ nodes, edges, nodeStatus, activeNodeId }: Props)
             opacity: active || nodeStatus[e.target] !== "not_reached" ? 1 : 0.35,
           },
           labelStyle: {
-            fill: active ? "#e8d48b" : "#7a8a9a",
+            fill: ret != null ? "#a8d4bc" : active ? "#e8d48b" : "#7a8a9a",
             fontSize: 10,
-            fontFamily: "var(--font-sans)",
+            fontFamily: "var(--font-mono)",
           },
-          labelBgStyle: { fill: "#12161c", fillOpacity: 0.9 },
+          labelBgStyle: { fill: "#12161c", fillOpacity: 0.92 },
           labelBgPadding: [4, 3] as [number, number],
           labelBgBorderRadius: 4,
           markerEnd: {
@@ -130,7 +158,7 @@ export function RecursionTree({ nodes, edges, nodeStatus, activeNodeId }: Props)
         };
       }),
     );
-  }, [edges, activeNodeId, nodeStatus, setEdges]);
+  }, [edges, activeNodeId, nodeStatus, nodeReturns, setEdges]);
 
   return (
     <div className="tree-canvas">
@@ -141,8 +169,8 @@ export function RecursionTree({ nodes, edges, nodeStatus, activeNodeId }: Props)
         onEdgesChange={onEdgesChange}
         nodeTypes={nodeTypes}
         fitView
-        fitViewOptions={{ padding: 0.2 }}
-        minZoom={0.35}
+        fitViewOptions={{ padding: 0.18 }}
+        minZoom={0.2}
         maxZoom={1.6}
         proOptions={{ hideAttribution: true }}
         nodesDraggable={false}
@@ -157,5 +185,13 @@ export function RecursionTree({ nodes, edges, nodeStatus, activeNodeId }: Props)
         />
       </ReactFlow>
     </div>
+  );
+}
+
+export function RecursionTree(props: Props) {
+  return (
+    <ReactFlowProvider>
+      <RecursionTreeInner {...props} />
+    </ReactFlowProvider>
   );
 }

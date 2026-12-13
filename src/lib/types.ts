@@ -6,6 +6,8 @@ export type VizStep = {
   narrative: string;
   nodeId: string;
   nodeStatus: Record<string, NodeStatus>;
+  /** Return values revealed so far (nodeId → printed value), as recursion unwinds */
+  nodeReturns?: Record<string, string>;
   callStack: string[];
   locals: Record<string, string>;
   results?: string[];

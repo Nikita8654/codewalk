@@ -205,6 +205,7 @@ export function CodewalkApp() {
               nodes={session.nodes}
               edges={session.edges}
               nodeStatus={step.nodeStatus}
+              nodeReturns={step.nodeReturns}
               activeNodeId={step.nodeId}
             />
             <Legend />

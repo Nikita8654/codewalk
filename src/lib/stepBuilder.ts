@@ -44,6 +44,7 @@ export class StepBuilder {
     callStack: string[];
     locals: Record<string, string>;
     results?: string[];
+    nodeReturns?: Record<string, string>;
   }) {
     this.steps.push({
       id: this.steps.length + 1,
@@ -51,6 +52,7 @@ export class StepBuilder {
       narrative: partial.narrative,
       nodeId: partial.nodeId,
       nodeStatus: { ...this.status },
+      nodeReturns: partial.nodeReturns ? { ...partial.nodeReturns } : undefined,
       callStack: [...partial.callStack],
       locals: { ...partial.locals },
       results: partial.results ? [...partial.results] : undefined,

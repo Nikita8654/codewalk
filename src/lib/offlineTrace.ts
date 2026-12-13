@@ -44,6 +44,23 @@ function formatArg(v: unknown): string {
   return String(v);
 }
 
+/** Shorter labels for tree nodes so long strings don't dominate the canvas. */
+function formatArgCompact(v: unknown): string {
+  if (typeof v === "string") {
+    if (v.length <= 10) return JSON.stringify(v);
+    return JSON.stringify(`${v.slice(0, 6)}…`);
+  }
+  return formatArg(v);
+}
+
+function shortEdgeLabel(args: unknown[]): string {
+  const nums = args.filter((a) => typeof a === "number");
+  if (nums.length >= 2) return `${nums[nums.length - 2]}, ${nums[nums.length - 1]}`;
+  if (nums.length === 1) return String(nums[0]);
+  if (args.length === 0) return "call";
+  return args.map(formatArgCompact).join(", ");
+}
+
 function formatResult(v: unknown): string {
   try {
     if (typeof v === "undefined") return "undefined";
@@ -207,6 +224,7 @@ export function traceJavaScript(options: OfflineTraceOptions): OfflineTraceResul
   let diagnosis: string | null = null;
 
   const status: Record<string, NodeStatus> = {};
+  const nodeReturns: Record<string, string> = {};
   const steps: VizStep[] = [];
   const stack: Frame[] = [];
   let callCount = 0;
@@ -217,10 +235,11 @@ export function traceJavaScript(options: OfflineTraceOptions): OfflineTraceResul
     return { ...status };
   }
 
-  function emit(partial: Omit<VizStep, "id" | "nodeStatus">) {
+  function emit(partial: Omit<VizStep, "id" | "nodeStatus" | "nodeReturns">) {
     steps.push({
       id: steps.length + 1,
       nodeStatus: snapshotStatus(),
+      nodeReturns: { ...nodeReturns },
       ...partial,
     });
   }
@@ -243,12 +262,13 @@ export function traceJavaScript(options: OfflineTraceOptions): OfflineTraceResul
         throw err;
       }
 
-      const label = `${name}(${args.map(formatArg).join(", ")})`;
+      const fullLabel = `${name}(${args.map(formatArg).join(", ")})`;
+      const label = `${name}(${args.map(formatArgCompact).join(", ")})`;
       const sig = `${name}::${args.map(formatArg).join(",")}`;
       argRepeats.set(sig, (argRepeats.get(sig) ?? 0) + 1);
       if ((argRepeats.get(sig) ?? 0) >= 8) {
         warnings.push(
-          `Arguments ${label} repeated many times — base case may be wrong for this input.`,
+          `Arguments ${fullLabel} repeated many times — base case may be wrong for this input.`,
         );
       }
 
@@ -264,17 +284,17 @@ export function traceJavaScript(options: OfflineTraceOptions): OfflineTraceResul
           id: edgeId,
           source: parent.nodeId,
           target: nodeId,
-          label: args.map(formatArg).join(", ") || "call",
+          label: shortEdgeLabel(args),
         });
       }
 
       setCurrent(nodeId);
-      stack.push({ nodeId, label, args });
+      stack.push({ nodeId, label: fullLabel, args });
       maxDepthReached = Math.max(maxDepthReached, stack.length);
 
       if (stack.length > maxDepth) {
         const err = new Error(
-          `Call stack exceeded depth ${maxDepth} at ${label}. Check the base case — the tree never bottoms out.`,
+          `Call stack exceeded depth ${maxDepth} at ${fullLabel}. Check the base case — the tree never bottoms out.`,
         );
         (err as Error & { code?: string }).code = "depth";
         throw err;
@@ -282,7 +302,7 @@ export function traceJavaScript(options: OfflineTraceOptions): OfflineTraceResul
 
       emit({
         line: guessLine(code, name),
-        narrative: `Enter ${label}. Depth ${stack.length}.`,
+        narrative: `Enter ${fullLabel}. Depth ${stack.length}.`,
         nodeId,
         callStack: stack.map((f) => f.label),
         locals: Object.fromEntries(
@@ -292,18 +312,20 @@ export function traceJavaScript(options: OfflineTraceOptions): OfflineTraceResul
 
       try {
         const result = fn.apply(this, args);
+        const ret = formatResult(result);
         setCurrent(nodeId);
         status[nodeId] = "recorded";
+        nodeReturns[nodeId] = ret;
         emit({
           line: guessLine(code, name),
-          narrative: `Return from ${label} → ${formatResult(result)}.`,
+          narrative: `Return from ${fullLabel} → ${ret}.`,
           nodeId,
           callStack: stack.map((f) => f.label),
           locals: {
             ...Object.fromEntries(args.map((a, i) => [`arg${i}`, formatArg(a)])),
-            result: formatResult(result),
+            result: ret,
           },
-          results: [formatResult(result)],
+          results: [ret],
         });
         return result;
       } catch (e) {
@@ -397,6 +419,7 @@ return (${entry});
     steps[steps.length - 1] = {
       ...steps[steps.length - 1],
       nodeStatus: snapshotStatus(),
+      nodeReturns: { ...nodeReturns },
     };
   }
 
