@@ -558,6 +558,66 @@ body {
   font-size: 0.9rem;
 }
 
+.param-panel {
+  border: 1px solid var(--line, #2a3542);
+  border-radius: 10px;
+  background: rgba(18, 22, 28, 0.9);
+  overflow: hidden;
+}
+
+.param-panel .panel-title {
+  padding: 0.55rem 0.85rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted, #8a9aab);
+  border-bottom: 1px solid var(--line, #2a3542);
+}
+
+.param-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.75rem;
+  padding: 0.85rem;
+}
+
+.param-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.78rem;
+  color: var(--ink-muted, #8a9aab);
+}
+
+.param-field em {
+  font-style: normal;
+  opacity: 0.7;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+}
+
+.param-field input {
+  background: var(--bg-elevated, #181e26);
+  border: 1px solid var(--line, #2a3542);
+  color: var(--ink, #d8e0ea);
+  border-radius: 6px;
+  padding: 0.45rem 0.65rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.85rem;
+}
+
+.param-preview {
+  margin: 0;
+  padding: 0 0.85rem 0.85rem;
+  font-size: 0.8rem;
+  color: var(--ink-muted, #8a9aab);
+}
+
+.param-preview code {
+  font-family: var(--font-mono), monospace;
+  color: var(--gold-soft, #e8d48b);
+}
+
 .app-footer {
   border-top: 1px solid var(--border);
   padding-top: 0.85rem;

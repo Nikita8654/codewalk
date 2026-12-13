@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   DEFAULT_LLM,
   generateVizFromCode,
@@ -9,7 +9,13 @@ import {
   type LlmSettings,
   type PasteVizResult,
 } from "@/lib/llm";
-import { suggestEntry, traceOffline } from "@/lib/offlineTrace";
+import { traceOffline } from "@/lib/offlineTrace";
+import {
+  buildEntryCall,
+  parseSignature,
+  type FnParam,
+  type FnSignature,
+} from "@/lib/parseSignature";
 import type { Language } from "@/lib/types";
 import { LANGUAGE_LABELS } from "@/lib/types";
 
@@ -29,6 +35,13 @@ const PLACEHOLDERS: Record<Language, string> = {
   go: `func solve(s string, p string, i int, j int) bool {\n  if i < 0 && j < 0 { return true }\n  if j < 0 { return false }\n  // ...\n}`,
 };
 
+function defaultsFromSig(sig: FnSignature | null): Record<string, string> {
+  if (!sig) return {};
+  const o: Record<string, string> = {};
+  for (const p of sig.params) o[p.name] = p.defaultText;
+  return o;
+}
+
 export function PasteMode({
   language,
   code,
@@ -37,7 +50,10 @@ export function PasteMode({
   onGenerated,
   onClose,
 }: Props) {
-  const [entry, setEntry] = useState(() => suggestEntry(code));
+  const signature = useMemo(() => parseSignature(code, language), [code, language]);
+  const [paramValues, setParamValues] = useState<Record<string, string>>(() =>
+    defaultsFromSig(parseSignature(code, language)),
+  );
   const [settings, setSettings] = useState<LlmSettings>(() => loadLlmSettings());
   const [showLlm, setShowLlm] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -45,7 +61,24 @@ export function PasteMode({
   const [info, setInfo] = useState<string | null>(null);
   const [showKey, setShowKey] = useState(false);
 
-  const suggested = useMemo(() => suggestEntry(code), [code]);
+  // Refresh param fields when signature shape changes
+  useEffect(() => {
+    setParamValues((prev) => {
+      const next = defaultsFromSig(signature);
+      if (!signature) return next;
+      for (const p of signature.params) {
+        if (prev[p.name] !== undefined && prev[p.name] !== "") {
+          next[p.name] = prev[p.name];
+        }
+      }
+      return next;
+    });
+  }, [signature]);
+
+  const entryPreview = useMemo(() => {
+    if (!signature) return "";
+    return buildEntryCall(signature.name, paramValues, signature.params);
+  }, [signature, paramValues]);
 
   function updateSettings(patch: Partial<LlmSettings>) {
     const next = { ...settings, ...patch };
@@ -58,9 +91,15 @@ export function PasteMode({
     setError(null);
     setInfo(null);
     try {
+      if (!signature) {
+        throw new Error(
+          "Could not detect a function signature. Paste a named function/method (e.g. solve / fib / def solve).",
+        );
+      }
+      const entry = buildEntryCall(signature.name, paramValues, signature.params);
       const result = traceOffline({
         code,
-        entry: entry.trim() || suggested,
+        entry,
         language,
       });
       if (result.diagnosis) {
@@ -101,11 +140,9 @@ export function PasteMode({
         <div>
           <h2>Paste recursive code</h2>
           <p>
-            <strong>No API key required.</strong> Paste Python, Java, JavaScript, or Go —
-            Codewalk converts it and builds the recursion tree in your browser, flagging
-            runaway depth / missing base cases. Set <em>Entry call</em> to your function
-            (e.g. <code>solve(&quot;aa&quot;, &quot;a*&quot;, 1, 1)</code>), not{" "}
-            <code>main()</code> unless you defined <code>main</code>.
+            <strong>No API key required.</strong> Paste Python, Java, JavaScript, or Go.
+            Fill in <em>caller arguments</em> below — Codewalk builds the recursion tree in
+            your browser and flags runaway depth / missing base cases.
           </p>
         </div>
         <button type="button" className="ctrl-btn" onClick={onClose}>
@@ -127,35 +164,63 @@ export function PasteMode({
             ))}
           </select>
         </label>
-        <label>
-          Entry call
-          <input
-            type="text"
-            value={entry}
-            onChange={(e) => setEntry(e.target.value)}
-            placeholder={suggested}
-            spellCheck={false}
-          />
-        </label>
+        {signature && (
+          <label>
+            Function
+            <input type="text" value={signature.name} readOnly />
+          </label>
+        )}
       </div>
 
       <p className="paste-hint">
-        Pick the language that matches your paste. Offline mode transpiles to JS and
-        executes locally — keep inputs small so the tree stays readable.
+        Offline mode runs in the browser (no JVM / CPython / Go runtime onboard). It
+        converts a <strong>self-contained recursive helper</strong> so we can instrument
+        calls. Language-only libraries (e.g. Java Streams, Python imports, Go{" "}
+        <code>fmt</code>) can&apos;t be emulated — you&apos;ll get a clear error instead of a
+        wrong tree.
       </p>
 
       <textarea
         className="paste-code"
         value={code}
-        onChange={(e) => {
-          onCodeChange(e.target.value);
-          if (!entry || entry === suggested) {
-            setEntry(suggestEntry(e.target.value));
-          }
-        }}
+        onChange={(e) => onCodeChange(e.target.value)}
         spellCheck={false}
         placeholder={PLACEHOLDERS[language]}
       />
+
+      {signature && signature.params.length > 0 ? (
+        <div className="param-panel">
+          <div className="panel-title">Caller arguments for {signature.name}(…)</div>
+          <div className="param-grid">
+            {signature.params.map((p: FnParam) => (
+              <label key={p.name} className="param-field">
+                <span>
+                  {p.name}
+                  {p.typeLabel ? <em> : {p.typeLabel}</em> : null}
+                </span>
+                <input
+                  type="text"
+                  value={paramValues[p.name] ?? ""}
+                  onChange={(e) =>
+                    setParamValues((prev) => ({ ...prev, [p.name]: e.target.value }))
+                  }
+                  placeholder={p.defaultText}
+                  spellCheck={false}
+                />
+              </label>
+            ))}
+          </div>
+          <p className="param-preview">
+            Entry: <code>{entryPreview}</code>
+          </p>
+        </div>
+      ) : (
+        <p className="paste-hint">
+          {code.trim()
+            ? "No parameters detected (zero-arg function) — or paste a clearer signature so we can build argument fields."
+            : "Paste a function to unlock argument fields."}
+        </p>
+      )}
 
       <div className="paste-actions">
         <button
@@ -180,8 +245,8 @@ export function PasteMode({
       {showLlm && (
         <div className="paste-llm">
           <p>
-            Optional richer narration via an OpenAI-compatible API. Key stays in{" "}
-            <code>localStorage</code> only. Offline mode above does not need this.
+            Optional richer narration via an OpenAI-compatible API. Does not execute
+            native language runtimes either — it asks the model for a step trace.
           </p>
           <div className="paste-settings">
             <label>

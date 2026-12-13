@@ -1,6 +1,7 @@
 import type { Language, NodeStatus, TreeEdgeDef, TreeNodeDef, VizStep } from "./types";
 import type { PasteVizResult } from "./llm";
 import { detectLanguageHint, transpileToJs } from "./transpileToJs";
+import { findUnsupportedApis, unsupportedMessage } from "./unsupportedApis";
 
 export type OfflineTraceOptions = {
   code: string;
@@ -122,17 +123,56 @@ export function suggestEntry(code: string): string {
  */
 export function traceOffline(options: OfflineTraceOptions): OfflineTraceResult {
   const language = detectLanguageHint(options.code, options.language ?? "javascript");
-  const { js, notes } = transpileToJs(options.code, language);
-  const result = traceJavaScript({
-    ...options,
-    code: js,
-    entry: options.entry,
-  });
-  return {
-    ...result,
-    title: `Offline · ${language}`,
-    warnings: [...notes, ...result.warnings],
-  };
+  const blocked = findUnsupportedApis(options.code, language);
+  // Soft-warn for a single mild hit; hard-fail when several native-only APIs appear
+  const hard = blocked.filter(
+    (h) =>
+      !/ArrayList|typed array/i.test(h) &&
+      !/collections \(beyond/i.test(h),
+  );
+  if (hard.length >= 2 || blocked.some((h) => /import|Streams|goroutine|numpy|pandas|require/i.test(h))) {
+    throw new Error(unsupportedMessage(language, blocked));
+  }
+
+  let js: string;
+  let notes: string[];
+  try {
+    ({ js, notes } = transpileToJs(options.code, language));
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    throw new Error(
+      `${msg} — Offline mode cannot run a full ${language} runtime in the browser (no JVM/CPython/Go). ` +
+        `Keep the recursive function self-contained, or use Optional LLM assist.`,
+    );
+  }
+
+  try {
+    const result = traceJavaScript({
+      ...options,
+      code: js,
+      entry: options.entry,
+    });
+    const warnNative =
+      blocked.length > 0
+        ? [
+            `Note: detected ${language}-specific APIs (${blocked.join(", ")}); tracing may be incomplete if they matter at runtime.`,
+          ]
+        : [];
+    return {
+      ...result,
+      title: `Offline · ${language}`,
+      warnings: [...notes, ...warnNative, ...result.warnings],
+    };
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    if (/Unexpected|SyntaxError|is not defined/i.test(msg) || msg.includes("never called")) {
+      throw new Error(
+        `${msg} This often means a ${language}-only API or syntax didn't convert cleanly. ` +
+          `Simplify to pure recursion (no stdlib-heavy calls), fix Entry arguments, and try again.`,
+      );
+    }
+    throw e;
+  }
 }
 
 /**

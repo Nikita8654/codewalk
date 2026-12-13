@@ -109,15 +109,26 @@ private boolean solve(String s, String p, int i, int j) {
 }
 ```
 
-4. Set **Entry call** to that function, e.g. `solve("aa", "a*", 1, 1)`  
-   (not `main()` unless you defined `main`).
+4. Fill **Caller arguments** (one field per parameter — e.g. `s`, `p`, `i`, `j`).
 5. Click **Build tree offline** and step through the tree.
 
 **Tips**
 
 - Prefer small inputs so the tree stays readable.
-- Offline mode strips types / converts syntax to JS. Stick to normal recursive helpers.
-- Exotic features (Go `for range`, Python decorators, Java streams) may need a small rewrite.
+- Stick to self-contained recursive helpers (`if` / `return` / self-calls).
+- Language-only APIs (Java Streams, Python `import`, Go `fmt` / `range`, …) are blocked with a clear error — browsers don’t ship a JVM/CPython/Go runtime.
+
+### Why not a native Java / Python / Go engine?
+
+An accurate call tree needs **execution** (which branches run depends on your inputs). In a static website we can safely run **JavaScript** in the browser. Full native engines (JVM, CPython, Go) are huge WASM payloads or need a backend server — they break the “free static deploy, no secrets” goal.
+
+So offline mode:
+1. Reads your function in the language you picked  
+2. Asks you for **each parameter**  
+3. Converts a supported subset → JS and instruments calls  
+4. Refuses language-specific libraries it can’t emulate (instead of inventing a wrong tree)
+
+Optional LLM assist does **not** run native code either — it asks a model to narrate steps.
 
 **Try breaking it on purpose**
 
