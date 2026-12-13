@@ -66,11 +66,26 @@ export function detectFunctionNames(code: string): string[] {
   return [...names];
 }
 
+/** Heuristic: looks like Java/C#/typed method, not JS. */
+export function looksLikeTypedMethodCode(code: string): boolean {
+  return (
+    /\b(private|public|protected)\s+(static\s+)?[\w<>\[\]]+\s+\w+\s*\(/.test(code) ||
+    /\b(boolean|void|int|String|char|float|double|long)\s+\w+\s*\(/.test(code) ||
+    /\w+\.(charAt|length)\s*\(/.test(code) && /\bString\b/.test(code)
+  );
+}
+
 export function suggestEntry(code: string): string {
   const names = detectFunctionNames(code);
   if (names.includes("fib")) return "fib(5)";
   if (names.includes("factorial")) return "factorial(5)";
-  if (names.includes("solve")) return "solve(0)";
+  if (names.includes("solve")) {
+    // Common LeetCode-style string DP / match helpers
+    if (/solve\s*\(\s*[^)]*s[^)]*p[^)]*i[^)]*j/.test(code) || /charAt/.test(code)) {
+      return 'solve("aa", "a*", 1, 1)';
+    }
+    return "solve(0)";
+  }
   if (names.includes("search")) return "search(0, 6)";
   if (names.includes("permute") || names.includes("permutations")) {
     return `${names.find((n) => n.startsWith("permut")) ?? "permute"}()`;
@@ -94,8 +109,13 @@ export function traceJavaScript(options: OfflineTraceOptions): OfflineTraceResul
 
   const fnNames = detectFunctionNames(code);
   if (fnNames.length === 0) {
+    if (looksLikeTypedMethodCode(code)) {
+      throw new Error(
+        "This looks like Java (or another typed language). Offline tracing only runs JavaScript in the browser — rewrite as `function solve(...) { ... }` (drop types like String/int/boolean and modifiers like private), set Entry to something like solve(\"aa\", \"a*\", 1, 1), then Build tree offline. Or open Optional: LLM assist for Java as-is.",
+      );
+    }
     throw new Error(
-      "No function declaration found. Use `function name(...) { ... }` or `const name = (...) => { ... }`.",
+      "No JavaScript function found. Use `function name(...) { ... }` or `const name = (...) => { ... }`. Entry must call that name (not main() unless you defined main).",
     );
   }
 
